@@ -72,14 +72,20 @@ outfit-planner/
 
 ## Usage
 
-Requires Java 17+ and Maven. From the project folder, run:
+Requires Java 17+, Maven and an internet connection. From the project folder, run:
 
 ```bash
 mvn -q compile exec:java
 ```
 
-Expected output:
+This currently prints the raw 7-day forecast for Indianapolis as JSON. Example output (shortened, and values change with the forecast):
 
 ```
-Hello, fellow outfit planner!
+{"latitude":39.766758,"longitude":-86.14396, ... "daily":{"time":["2026-11-29", ...],"temperature_2m_max":[48.6, ...], ...}}
+```
+
+Without an internet connection, it prints:
+
+```
+Could not fetch the forecast: java.net.ConnectException
 ```
