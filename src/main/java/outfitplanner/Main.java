@@ -5,7 +5,6 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class Main {
     private static final Path CONFIG_FILE = Path.of("data", "config.json");
@@ -37,7 +36,7 @@ public class Main {
         } catch (IOException | IllegalArgumentException e) {
             exitWithError("Could not load " + file + ": " + e.getMessage());
         }
-        return null;
+        return null; 
     }
 
     private static List<DailyForecast> fetchForecasts(Config config) {
@@ -59,23 +58,20 @@ public class Main {
         LocalDate today = forecasts.get(0).date();
         LaundrySchedule schedule = new LaundrySchedule(config.laundryDay(), today);
         WearTracker tracker = new WearTracker(wardrobe, schedule);
+        PlanFormatter formatter = new PlanFormatter();
 
+        System.out.println(formatter.header(schedule.nextWash()));
         for (DailyForecast forecast : forecasts) {
             List<ClothingItem> outfit = tracker.wearOn(forecast);
-            System.out.println(forecast.summary() + " (" + schedule.label(forecast.date()) + "): "
-                    + describe(outfit));
+            System.out.println(formatter.dayLine(
+                    forecast, schedule.isLaundryDay(forecast.date()), outfit));
             if (wearToday && forecast.date().isEqual(today)) {
                 saveOrExit(store, wardrobe);
-                System.out.println("Saved: today's outfit is now marked dirty.");
             }
         }
-    }
-
-    private static String describe(List<ClothingItem> outfit) {
-        if (outfit.isEmpty()) {
-            return "no clean clothes";
+        if (wearToday) {
+            System.out.println("Saved: recorded that you are wearing today's outfit.");
         }
-        return outfit.stream().map(ClothingItem::name).collect(Collectors.joining(", "));
     }
 
     private static void saveOrExit(WardrobeStore store, List<ClothingItem> wardrobe) {

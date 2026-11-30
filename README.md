@@ -99,13 +99,14 @@ Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 
 Example preview with laundry on Wednesday (forecast values change):
 
 ```
-Sun: 49/39°F, 100% rain (before wash): Long-sleeve shirt, Jeans, Rain jacket
-Mon: 44/36°F, 69% rain (before wash): T-shirt, Sweatpants, Rain jacket
-Tue: 43/36°F, 0% rain (before wash): Shorts, Winter coat
-Wed: 56/40°F, 0% rain (laundry day): Long-sleeve shirt, Jeans
-Thu: 59/48°F, 7% rain (after wash): Sweater, Sweatpants
-Fri: 56/51°F, 89% rain (after wash): T-shirt, Shorts, Rain jacket
-Sat: 56/45°F, 35% rain (after wash): no clean clothes
+Weekly outfit plan (next laundry day: Wed Dec 2)
+Sun Nov 29: 49/39°F, 100% rain: Long-sleeve shirt, Jeans, Rain jacket
+Mon Nov 30: 44/36°F, 69% rain: T-shirt, Sweatpants, Rain jacket
+Tue Dec 1: 43/36°F, 0% rain: Shorts, Winter coat
+Wed Dec 2 [laundry day]: 56/40°F, 0% rain: Long-sleeve shirt, Jeans
+Thu Dec 3: 59/48°F, 7% rain: Sweater, Sweatpants
+Fri Dec 4: 56/51°F, 89% rain: T-shirt, Shorts, Rain jacket
+Sat Dec 5: 56/45°F, 35% rain: no clean clothes
 ```
 
 Without an internet connection, it prints:
