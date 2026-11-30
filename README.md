@@ -25,7 +25,7 @@ Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 
 
 At a 50% or higher chance of precipitation (shown as "rain"), a clean waterproof jacket is chosen. Below 55°, a jacket is added if one is clean. If no waterproof choice applies or is available, the warmest clean jacket is used on days below 55°.
 
-Lines starting with `!` are warnings: no clean top or bottom, a top or bottom two warmth levels from the preferred one, no waterproof jacket on a rainy day, or no jacket on a cold day.
+Lines starting with `!` are warnings: no clean top or bottom, a top or bottom two warmth levels from the preferred one, no waterproof jacket on a rainy day, or no jacket on a cold day. If the warning is for a top or bottom and the item with the preferred warmth is dirty, the warning names it as one that won't be clean in time.
 
 ## Tech Stack
 
@@ -117,16 +117,16 @@ This output used the full sample wardrobe. Your forecast and outfits may differ.
 Weekly outfit plan (next laundry day: Wed Dec 2)
 Sun Nov 29: 49/39°F, 100% rain: Long-sleeve shirt, Jeans, Rain jacket
 Mon Nov 30: 44/36°F, 69% rain: T-shirt, Sweatpants, Rain jacket
-  ! T-shirt: poor match for this temperature
+  ! T-shirt: poor match for this temperature (won't be clean in time: Sweater)
 Tue Dec 1: 43/36°F, 0% rain: Shorts, Winter coat
-  ! no clean top
-  ! Shorts: poor match for this temperature
+  ! no clean top (won't be clean in time: Sweater)
+  ! Shorts: poor match for this temperature (won't be clean in time: Sweatpants)
 Wed Dec 2 [laundry day]: 56/40°F, 0% rain: Long-sleeve shirt, Jeans
 Thu Dec 3: 59/48°F, 7% rain: Sweater, Sweatpants
 Fri Dec 4: 56/51°F, 89% rain: T-shirt, Shorts, Rain jacket
 Sat Dec 5: 56/45°F, 35% rain: no clean clothes
-  ! no clean top
-  ! no clean bottom
+  ! no clean top (won't be clean in time: Long-sleeve shirt)
+  ! no clean bottom (won't be clean in time: Jeans)
 ```
 
 ### Without a weather connection
@@ -183,7 +183,7 @@ outfit-planner/
 - [ ] Track how often each item is worn and avoid repeats
 - [ ] Add and remove clothes from the command line
 - [ ] Suggest outfits by occasion
-- [ ] Warn when a needed item won't be clean in time
+- [x] Warn when a needed item won't be clean in time
 
 ## Eisenhower Matrix
 
