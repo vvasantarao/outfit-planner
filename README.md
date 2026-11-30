@@ -51,7 +51,7 @@ The program loads `config.json` and `wardrobe.json`, fetches the forecast (with 
 - **HTTP:** `java.net.http.HttpClient` (built into Java 11+)
 - **JSON:** Gson, for the weather response and the wardrobe/config files
 - **Dates:** `java.time` for dates and laundry-day logic
-- **Build:** Maven or Gradle to manage the Gson dependency
+- **Build:** Maven, to manage the Gson dependency
 - **Data storage:** plain JSON files, no database
   - `wardrobe.json`: each item's name, category, warmth level, waterproof flag, and clean/dirty status
   - `config.json`: laundry day, latitude/longitude, and temperature unit
@@ -72,4 +72,14 @@ outfit-planner/
 
 ## Usage
 
-Setup and usage instructions will be added as the project is built.
+Requires Java 17+ and Maven. From the project folder, run:
+
+```bash
+mvn -q compile exec:java
+```
+
+Expected output:
+
+```
+Hello, fellow outfit planner!
+```
