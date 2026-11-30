@@ -176,7 +176,7 @@ outfit-planner/
 - [x] Match outfits to the weather
 - [x] Print the weekly plan
 - [x] Add warnings, error handling and a typed-in forecast
-- [ ] Finish the documentation and test from a fresh clone
+- [x] Finish the documentation and test from a fresh clone
 
 ### Schedule (after the MVP)
 
