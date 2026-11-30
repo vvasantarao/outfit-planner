@@ -26,6 +26,16 @@ public class ClothingItem {
         return category;
     }
 
+
+    public int warmth() {
+        return warmth;
+    }
+
+    public boolean isWaterproof() {
+        return waterproof;
+    }
+
+
     public boolean isClean() {
         return clean;
     }

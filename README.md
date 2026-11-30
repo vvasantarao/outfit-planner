@@ -57,14 +57,14 @@ The program loads `config.json` and `wardrobe.json`, fetches the forecast (with 
   - `config.json`: laundry day and latitude/longitude
 - **External data:** [Open-Meteo forecast API](https://open-meteo.com/) (free, no API key)
 - **Tools:** `curl` to test the API, Git and GitHub for version control
+- **Testing:** JUnit 4
 
 ## Project Structure
 
 ```
 outfit-planner/
-├── src/        Java source code
-├── tests/      tests
-├── docs/       design doc, Eisenhower Matrix, system diagram
+├── src/        Java source code, with tests in src/test/java
+├── docs/       system diagram
 ├── data/       sample wardrobe.json and config.json
 ├── README.md
 └── .gitignore
@@ -86,19 +86,25 @@ mvn -q compile exec:java -Dexec.args=wear
 
 This marks today's clothes dirty in `data/wardrobe.json`. If today is laundry day, it first marks everything clean, assuming the wash is done. If you don't run `wear` on laundry day, the saved wardrobe is not updated for that wash. To undo all uncommitted changes to the wardrobe file, run `git restore data/wardrobe.json`.
 
+To run the tests:
+
+```bash
+mvn test
+```
+
 Set your laundry day (a full day name, such as `SATURDAY`), latitude and longitude in `data/config.json`. The sample location is Indianapolis. List your clothes in `data/wardrobe.json`, where `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` is a number from 1 (light) to 3 (warm).
 
-Temperatures are in °F. Outfit choice does not use the weather yet: it picks the first clean top and bottom in the list.
+Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 45–64° prefers warmth 2, and below 45° prefers warmth 3. If the preferred warmth isn't clean, the closest clean item is used, even if it is a poor fit. At a 50% or higher chance of precipitation, a clean waterproof jacket is chosen. Below 55°, a jacket is added if one is clean. If no waterproof choice applies or is available, the warmest clean jacket is used. Wearing a jacket doesn't mark it dirty.
 
 Example preview with laundry on Wednesday (forecast values change):
 
 ```
-Sun: 49/39°F, 100% rain (before wash): T-shirt, Shorts
-Mon: 44/36°F, 69% rain (before wash): Long-sleeve shirt, Jeans
-Tue: 43/36°F, 0% rain (before wash): Sweatpants
-Wed: 56/40°F, 0% rain (laundry day): T-shirt, Shorts
-Thu: 59/48°F, 7% rain (after wash): Long-sleeve shirt, Jeans
-Fri: 56/51°F, 89% rain (after wash): Sweater, Sweatpants
+Sun: 49/39°F, 100% rain (before wash): Long-sleeve shirt, Jeans, Rain jacket
+Mon: 44/36°F, 69% rain (before wash): T-shirt, Sweatpants, Rain jacket
+Tue: 43/36°F, 0% rain (before wash): Shorts, Winter coat
+Wed: 56/40°F, 0% rain (laundry day): Long-sleeve shirt, Jeans
+Thu: 59/48°F, 7% rain (after wash): Sweater, Sweatpants
+Fri: 56/51°F, 89% rain (after wash): T-shirt, Shorts, Rain jacket
 Sat: 56/45°F, 35% rain (after wash): no clean clothes
 ```
 

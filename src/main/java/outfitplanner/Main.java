@@ -56,13 +56,12 @@ public class Main {
 
     private static void printWeek(Config config, List<DailyForecast> forecasts,
             WardrobeStore store, List<ClothingItem> wardrobe, boolean wearToday) {
-        // The first forecast date is "today" at the configured location.
         LocalDate today = forecasts.get(0).date();
         LaundrySchedule schedule = new LaundrySchedule(config.laundryDay(), today);
         WearTracker tracker = new WearTracker(wardrobe, schedule);
 
         for (DailyForecast forecast : forecasts) {
-            List<ClothingItem> outfit = tracker.wearOn(forecast.date());
+            List<ClothingItem> outfit = tracker.wearOn(forecast);
             System.out.println(forecast.summary() + " (" + schedule.label(forecast.date()) + "): "
                     + describe(outfit));
             if (wearToday && forecast.date().isEqual(today)) {
