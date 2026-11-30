@@ -50,6 +50,32 @@ public class OutfitMatcherTest {
         assertOutfit("", 40, 90, List.of());
     }
 
+    @Test
+    public void warnsWhenNeededRainJacketIsInTheWash() {
+        rainJacket.markDirty();
+        assertWarnings(List.of("rain likely, but in the wash: Rain jacket"),
+                60, 90, List.of(tee, shorts), List.of(rainJacket));
+    }
+
+    @Test
+    public void warnsAboutMissingAndPoorlyMatchedClothes() {
+        assertWarnings(List.of("no clean top", "Shorts: poor match for this temperature",
+                        "cold day, but no clean jacket"),
+                40, 0, List.of(shorts), wardrobe);
+    }
+
+    @Test
+    public void suitableOutfitHasNoWarnings() {
+        assertWarnings(List.of(), 80, 0, List.of(tee, shorts), wardrobe);
+    }
+
+    private void assertWarnings(List<String> expected, double high, int rainChance,
+            List<ClothingItem> outfit, List<ClothingItem> clothes) {
+        DailyForecast forecast =
+                new DailyForecast(LocalDate.of(2026, 1, 1), high, high - 10, rainChance);
+        assertEquals(expected, new OutfitWarnings().check(forecast, outfit, clothes));
+    }
+
     private void assertOutfit(String expected, double high, int rainChance,
             List<ClothingItem> clothes) {
         DailyForecast forecast =

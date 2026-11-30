@@ -72,19 +72,19 @@ outfit-planner/
 
 ## Usage
 
-Requires Java 17+, Maven and an internet connection. From the project folder, preview the week with:
+Requires Java 17+, Maven and an internet connection for the first run, so Maven can download what it needs. From the project folder, preview the week with:
 
 ```bash
 mvn -q compile exec:java
 ```
 
-A preview does not change any files. To record that you're wearing today's outfit, run this once that day:
+A preview does not change your data files. To record that you're wearing today's outfit, run this once that day:
 
 ```bash
 mvn -q compile exec:java -Dexec.args=wear
 ```
 
-This marks today's clothes dirty in `data/wardrobe.json`. If today is laundry day, it first marks everything clean, assuming the wash is done. If you don't run `wear` on laundry day, the saved wardrobe is not updated for that wash. To undo all uncommitted changes to the wardrobe file, run `git restore data/wardrobe.json`.
+This marks today's top and bottom dirty in `data/wardrobe.json`. Wearing a jacket doesn't mark it dirty. If today is laundry day, `wear` first marks everything clean, assuming the wash is done. If you don't run `wear` on laundry day, the saved wardrobe is not updated for that wash. To undo all uncommitted changes to the wardrobe file, run `git restore data/wardrobe.json`.
 
 To run the tests:
 
@@ -92,25 +92,47 @@ To run the tests:
 mvn test
 ```
 
+### Settings and clothes
+
 Set your laundry day (a full day name, such as `SATURDAY`), latitude and longitude in `data/config.json`. The sample location is Indianapolis. List your clothes in `data/wardrobe.json`, where `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` is a number from 1 (light) to 3 (warm).
 
-Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 45–64° prefers warmth 2, and below 45° prefers warmth 3. If the preferred warmth isn't clean, the closest clean item is used, even if it is a poor fit. At a 50% or higher chance of precipitation, a clean waterproof jacket is chosen. Below 55°, a jacket is added if one is clean. If no waterproof choice applies or is available, the warmest clean jacket is used. Wearing a jacket doesn't mark it dirty.
+### How outfits are chosen
 
-Example preview with laundry on Wednesday (forecast values change):
+Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 45–64° prefers warmth 2, and below 45° prefers warmth 3. If the preferred warmth isn't clean, the closest clean item is used. At a 50% or higher chance of precipitation (shown as "rain"), a clean waterproof jacket is chosen. Below 55°, a jacket is added if one is clean. If no waterproof choice applies or is available, the warmest clean jacket is used.
+
+Lines starting with `!` are warnings: no clean top or bottom, a top or bottom two warmth levels from the preferred one, no waterproof jacket on a rainy day, or no jacket on a cold day.
+
+### Example
+
+Input: the sample files in `data/` (laundry on Wednesday) and the live forecast. Output (forecast values change):
 
 ```
 Weekly outfit plan (next laundry day: Wed Dec 2)
 Sun Nov 29: 49/39°F, 100% rain: Long-sleeve shirt, Jeans, Rain jacket
 Mon Nov 30: 44/36°F, 69% rain: T-shirt, Sweatpants, Rain jacket
+  ! T-shirt: poor match for this temperature
 Tue Dec 1: 43/36°F, 0% rain: Shorts, Winter coat
+  ! no clean top
+  ! Shorts: poor match for this temperature
 Wed Dec 2 [laundry day]: 56/40°F, 0% rain: Long-sleeve shirt, Jeans
 Thu Dec 3: 59/48°F, 7% rain: Sweater, Sweatpants
 Fri Dec 4: 56/51°F, 89% rain: T-shirt, Shorts, Rain jacket
 Sat Dec 5: 56/45°F, 35% rain: no clean clothes
+  ! no clean top
+  ! no clean bottom
 ```
 
-Without an internet connection, it prints:
+### Without a weather connection
+
+If the forecast can't be fetched, you can type up to seven days, starting with today. Enter the high, low and rain chance on one line, and press Enter on an empty line to finish. For example:
 
 ```
 Could not get the forecast: java.net.ConnectException
+Type each day's forecast as: high low rain-chance (for example: 50 40 80)
+Temperatures are in °F. Press Enter on an empty line to finish.
+2026-11-29: 50 40 80
+2026-11-30: 70 55 0
+2026-12-01:
 ```
+
+The program then prints a plan for the days you entered. If you enter no days, it exits without making a plan.

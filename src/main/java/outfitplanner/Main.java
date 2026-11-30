@@ -1,6 +1,8 @@
 package outfitplanner;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -45,12 +47,28 @@ public class Main {
                     .fetchForecastJson(config.latitude(), config.longitude());
             return new ForecastParser().parse(json);
         } catch (IOException | IllegalArgumentException e) {
-            exitWithError("Could not get the forecast: " + e);
+            System.err.println("Could not get the forecast: " + e);
+            return typedForecasts();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             exitWithError("The forecast request was interrupted.");
         }
         return null; 
+    }
+
+    private static List<DailyForecast> typedForecasts() {
+        ManualForecastReader reader = new ManualForecastReader(
+                new BufferedReader(new InputStreamReader(System.in)), System.out);
+        try {
+            List<DailyForecast> forecasts = reader.read(LocalDate.now());
+            if (!forecasts.isEmpty()) {
+                return forecasts;
+            }
+            exitWithError("No forecast entered, so no plan was made.");
+        } catch (IOException e) {
+            exitWithError("Could not read the typed forecast: " + e);
+        }
+        return null; // Never reached, for the same reason as in loadOrExit.
     }
 
     private static void printWeek(Config config, List<DailyForecast> forecasts,
@@ -62,9 +80,11 @@ public class Main {
 
         System.out.println(formatter.header(schedule.nextWash()));
         for (DailyForecast forecast : forecasts) {
-            List<ClothingItem> outfit = tracker.wearOn(forecast);
+            DayPlan plan = tracker.wearOn(forecast);
             System.out.println(formatter.dayLine(
-                    forecast, schedule.isLaundryDay(forecast.date()), outfit));
+                    forecast, schedule.isLaundryDay(forecast.date()), plan.outfit()));
+            plan.warnings().forEach(
+                    warning -> System.out.println(formatter.warningLine(warning)));
             if (wearToday && forecast.date().isEqual(today)) {
                 saveOrExit(store, wardrobe);
             }

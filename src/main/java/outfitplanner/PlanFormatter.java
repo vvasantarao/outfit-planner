@@ -20,6 +20,10 @@ public class PlanFormatter {
                 + forecast.weatherSummary() + ": " + describe(outfit);
     }
 
+    public String warningLine(String warning) {
+        return "  ! " + warning;
+    }
+
     private String describe(List<ClothingItem> outfit) {
         if (outfit.isEmpty()) {
             return "no clean clothes";
