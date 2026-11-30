@@ -69,6 +69,14 @@ public class OutfitMatcherTest {
         assertWarnings(List.of(), 80, 0, List.of(tee, shorts), wardrobe);
     }
 
+    @Test
+    public void namesTheNeededTopThatWillNotBeCleanInTime() {
+        sweater.markDirty();
+        assertWarnings(List.of(
+                        "Tee: poor match for this temperature (won't be clean in time: Sweater)"),
+                40, 0, List.of(tee, sweatpants, coat), wardrobe);
+    }
+
     private void assertWarnings(List<String> expected, double high, int rainChance,
             List<ClothingItem> outfit, List<ClothingItem> clothes) {
         DailyForecast forecast =
