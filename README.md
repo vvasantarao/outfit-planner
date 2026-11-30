@@ -78,14 +78,20 @@ Requires Java 17+, Maven and an internet connection. From the project folder, ru
 mvn -q compile exec:java
 ```
 
-This currently prints the raw 7-day forecast for Indianapolis as JSON. Example output (shortened, and values change with the forecast):
+This currently prints the 7-day forecast for Indianapolis. Example output (values change with the forecast):
 
 ```
-{"latitude":39.766758,"longitude":-86.14396, ... "daily":{"time":["2026-11-29", ...],"temperature_2m_max":[48.6, ...], ...}}
+Sun: 49/39°F, 100% rain
+Mon: 44/36°F, 75% rain
+Tue: 43/36°F, 0% rain
+Wed: 56/40°F, 0% rain
+Thu: 59/48°F, 18% rain
+Fri: 56/51°F, 88% rain
+Sat: 56/45°F, 35% rain
 ```
 
 Without an internet connection, it prints:
 
 ```
-Could not fetch the forecast: java.net.ConnectException
+Could not get the forecast: java.net.ConnectException
 ```
