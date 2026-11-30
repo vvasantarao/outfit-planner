@@ -3,32 +3,44 @@ package outfitplanner;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.List;
 
 public class Main {
+    private static final Path CONFIG_FILE = Path.of("data", "config.json");
     private static final Path WARDROBE_FILE = Path.of("data", "wardrobe.json");
 
+    private interface FileLoader<T> {
+        T load(Path file) throws IOException;
+    }
+
     public static void main(String[] args) {
-        printWardrobe();
-        printForecast();
+        Config config = loadOrExit(CONFIG_FILE, new ConfigLoader()::load);
+        List<ClothingItem> wardrobe = loadOrExit(WARDROBE_FILE, new WardrobeLoader()::load);
+
+        wardrobe.forEach(item -> System.out.println(item.description()));
+        printForecast(config);
     }
 
-    private static void printWardrobe() {
+    private static <T> T loadOrExit(Path file, FileLoader<T> loader) {
         try {
-            for (ClothingItem item : new WardrobeLoader().load(WARDROBE_FILE)) {
-                System.out.println(item.description());
-            }
+            return loader.load(file);
         } catch (NoSuchFileException e) {
-            exitWithError("Wardrobe file not found: " + WARDROBE_FILE);
+            exitWithError("File not found: " + file);
         } catch (IOException | IllegalArgumentException e) {
-            exitWithError("Could not load the wardrobe: " + e.getMessage());
+            exitWithError("Could not load " + file + ": " + e.getMessage());
         }
+        return null; 
     }
 
-    private static void printForecast() {
+    private static void printForecast(Config config) {
         try {
-            String json = new WeatherClient().fetchForecastJson();
-            for (DailyForecast forecast : new ForecastParser().parse(json)) {
-                System.out.println(forecast.summary());
+            String json = new WeatherClient()
+                    .fetchForecastJson(config.latitude(), config.longitude());
+            List<DailyForecast> forecasts = new ForecastParser().parse(json);
+            LaundrySchedule schedule =
+                    new LaundrySchedule(config.laundryDay(), forecasts.get(0).date());
+            for (DailyForecast forecast : forecasts) {
+                System.out.println(forecast.summary() + " (" + schedule.label(forecast.date()) + ")");
             }
         } catch (IOException | IllegalArgumentException e) {
             exitWithError("Could not get the forecast: " + e);

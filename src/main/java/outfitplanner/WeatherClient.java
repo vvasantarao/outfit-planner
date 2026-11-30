@@ -9,8 +9,7 @@ import java.time.Duration;
 
 public class WeatherClient {
     private static final String FORECAST_URL =
-            "https://api.open-meteo.com/v1/forecast"
-            + "?latitude=39.77&longitude=-86.16"
+            "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
             + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
             + "&temperature_unit=fahrenheit&timezone=auto&forecast_days=7";
 
@@ -21,8 +20,11 @@ public class WeatherClient {
             .connectTimeout(TIMEOUT)
             .build();
 
-    public String fetchForecastJson() throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(FORECAST_URL))
+    public String fetchForecastJson(double latitude, double longitude)
+            throws IOException, InterruptedException {
+        // %s keeps a decimal point in every locale, whereas %f could produce a comma.
+        String url = String.format(FORECAST_URL, latitude, longitude);
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(TIMEOUT)
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());

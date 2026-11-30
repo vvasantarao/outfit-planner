@@ -54,7 +54,7 @@ The program loads `config.json` and `wardrobe.json`, fetches the forecast (with 
 - **Build:** Maven, to manage the Gson dependency
 - **Data storage:** plain JSON files, no database
   - `wardrobe.json`: each item's name, category, warmth level, waterproof flag, and clean/dirty status
-  - `config.json`: laundry day, latitude/longitude, and temperature unit
+  - `config.json`: laundry day and latitude/longitude
 - **External data:** [Open-Meteo forecast API](https://open-meteo.com/) (free, no API key)
 - **Tools:** `curl` to test the API, Git and GitHub for version control
 
@@ -78,17 +78,20 @@ Requires Java 17+, Maven and an internet connection. From the project folder, ru
 mvn -q compile exec:java
 ```
 
-This currently loads your clothes from `data/wardrobe.json`, then prints them and the 7-day forecast for Indianapolis. In that file, `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` is a number from 1 (light) to 3 (warm).
+Set your laundry day (a full day name, such as `SATURDAY`), latitude and longitude in `data/config.json`. The sample location is Indianapolis. List your clothes in `data/wardrobe.json`, where `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` is a number from 1 (light) to 3 (warm).
 
-Example output (shortened, and forecast values change):
+The program currently prints your clothes, then the 7-day forecast, marking each day as before, on or after your next wash. Temperatures are in °F.
+
+Example output with laundry on Wednesday (shortened, and forecast values change):
 
 ```
 T-shirt (TOP, warmth 1, not waterproof, clean)
 ...
-Winter coat (JACKET, warmth 3, not waterproof, clean)
-Sun: 49/39°F, 100% rain
+Sun: 49/39°F, 100% rain (before wash)
 ...
-Sat: 56/45°F, 35% rain
+Wed: 56/40°F, 0% rain (laundry day)
+Thu: 59/48°F, 7% rain (after wash)
+...
 ```
 
 Without an internet connection, it prints your clothes, followed by:
