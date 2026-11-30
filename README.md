@@ -196,4 +196,4 @@ This is the original plan. See the changes listed above.
 
 ## Demo
 
-Video walkthrough: link not added yet.
+Video walkthrough: https://app.screencastify.com/watch/ePF8r07I9ROgEzrd1alo
