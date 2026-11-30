@@ -1,0 +1,10 @@
+[
+  {"name": "T-shirt", "category": "TOP", "warmth": 1, "waterproof": false, "clean": true},
+  {"name": "Long-sleeve shirt", "category": "TOP", "warmth": 2, "waterproof": false, "clean": true},
+  {"name": "Sweater", "category": "TOP", "warmth": 3, "waterproof": false, "clean": false},
+  {"name": "Shorts", "category": "BOTTOM", "warmth": 1, "waterproof": false, "clean": true},
+  {"name": "Jeans", "category": "BOTTOM", "warmth": 2, "waterproof": false, "clean": true},
+  {"name": "Sweatpants", "category": "BOTTOM", "warmth": 3, "waterproof": false, "clean": true},
+  {"name": "Rain jacket", "category": "JACKET", "warmth": 1, "waterproof": true, "clean": true},
+  {"name": "Winter coat", "category": "JACKET", "warmth": 3, "waterproof": false, "clean": true}
+]
