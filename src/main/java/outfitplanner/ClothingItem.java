@@ -6,7 +6,6 @@ public class ClothingItem {
 
     private String name;
     private Category category;
-    // Object types stay null when a field is missing; int and boolean would silently become 0 or false.
     private Integer warmth;
     private Boolean waterproof;
     private Boolean clean;
@@ -19,10 +18,23 @@ public class ClothingItem {
                 && clean != null;
     }
 
-    public String description() {
-        return String.format("%s (%s, warmth %d, %s, %s)",
-                name, category, warmth,
-                waterproof ? "waterproof" : "not waterproof",
-                clean ? "clean" : "dirty");
+    public String name() {
+        return name;
+    }
+
+    public Category category() {
+        return category;
+    }
+
+    public boolean isClean() {
+        return clean;
+    }
+
+    public void markClean() {
+        clean = true;
+    }
+
+    public void markDirty() {
+        clean = false;
     }
 }

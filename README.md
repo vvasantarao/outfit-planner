@@ -72,29 +72,37 @@ outfit-planner/
 
 ## Usage
 
-Requires Java 17+, Maven and an internet connection. From the project folder, run:
+Requires Java 17+, Maven and an internet connection. From the project folder, preview the week with:
 
 ```bash
 mvn -q compile exec:java
 ```
 
+A preview does not change any files. To record that you're wearing today's outfit, run this once that day:
+
+```bash
+mvn -q compile exec:java -Dexec.args=wear
+```
+
+This marks today's clothes dirty in `data/wardrobe.json`. If today is laundry day, it first marks everything clean, assuming the wash is done. If you don't run `wear` on laundry day, the saved wardrobe is not updated for that wash. To undo all uncommitted changes to the wardrobe file, run `git restore data/wardrobe.json`.
+
 Set your laundry day (a full day name, such as `SATURDAY`), latitude and longitude in `data/config.json`. The sample location is Indianapolis. List your clothes in `data/wardrobe.json`, where `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` is a number from 1 (light) to 3 (warm).
 
-The program currently prints your clothes, then the 7-day forecast, marking each day as before, on or after your next wash. Temperatures are in °F.
+Temperatures are in °F. Outfit choice does not use the weather yet: it picks the first clean top and bottom in the list.
 
-Example output with laundry on Wednesday (shortened, and forecast values change):
+Example preview with laundry on Wednesday (forecast values change):
 
 ```
-T-shirt (TOP, warmth 1, not waterproof, clean)
-...
-Sun: 49/39°F, 100% rain (before wash)
-...
-Wed: 56/40°F, 0% rain (laundry day)
-Thu: 59/48°F, 7% rain (after wash)
-...
+Sun: 49/39°F, 100% rain (before wash): T-shirt, Shorts
+Mon: 44/36°F, 69% rain (before wash): Long-sleeve shirt, Jeans
+Tue: 43/36°F, 0% rain (before wash): Sweatpants
+Wed: 56/40°F, 0% rain (laundry day): T-shirt, Shorts
+Thu: 59/48°F, 7% rain (after wash): Long-sleeve shirt, Jeans
+Fri: 56/51°F, 89% rain (after wash): Sweater, Sweatpants
+Sat: 56/45°F, 35% rain (after wash): no clean clothes
 ```
 
-Without an internet connection, it prints your clothes, followed by:
+Without an internet connection, it prints:
 
 ```
 Could not get the forecast: java.net.ConnectException
