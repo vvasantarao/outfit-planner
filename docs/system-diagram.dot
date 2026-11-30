@@ -1,0 +1,41 @@
+digraph OutfitPlanner {
+    node [shape=box, fontname="Helvetica"];
+    edge [fontname="Helvetica"];
+
+    start    [label="Start: run Main", shape=ellipse];
+    config   [label="Load config.json\n(laundry day, location)"];
+    wardrobe [label="Load wardrobe.json"];
+    fetch    [label="Fetch forecast from Open-Meteo"];
+    parse    [label="Parse JSON with Gson"];
+    valid    [label="Got a valid forecast?", shape=diamond];
+    typed    [label="Type in forecast"];
+    entered  [label="At least one day entered?", shape=diamond];
+    schedule [label="Work out next laundry day"];
+    washday  [label="Is this day laundry day?", shape=diamond];
+    washall  [label="Mark all items clean"];
+    choose   [label="Choose outfit from clean items"];
+    warn     [label="Check for warnings"];
+    dirty    [label="Mark worn top and bottom dirty"];
+    print    [label="Print day's outfit and warnings"];
+    wear     [label="wear used and first day?", shape=diamond];
+    save     [label="Save wardrobe.json"];
+    more     [label="More days left?", shape=diamond];
+    end      [label="End", shape=ellipse];
+
+    start -> config -> wardrobe -> fetch -> parse -> valid;
+    valid -> schedule [label="Yes"];
+    valid -> typed [label="No"];
+    typed -> entered;
+    entered -> schedule [label="Yes"];
+    entered -> end [label="No"];
+    schedule -> washday;
+    washday -> washall [label="Yes"];
+    washday -> choose [label="No"];
+    washall -> choose;
+    choose -> warn -> dirty -> print -> wear;
+    wear -> save [label="Yes"];
+    wear -> more [label="No"];
+    save -> more;
+    more -> washday [label="Yes"];
+    more -> end [label="No"];
+}

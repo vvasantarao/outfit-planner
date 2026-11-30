@@ -1,110 +1,117 @@
 # Outfit Planner
 
-A Java command-line tool that plans my outfits for the week based on the weather forecast and my laundry schedule.
+A Java command-line tool that plans a week of outfits from the weather forecast, my laundry day and my clothes.
 
-## Project Goal
+## The Problem
 
 Right now I decide what to wear each morning by checking the weather and digging through whatever is clean. That is rushed, and it often leaves me with the wrong clothes for the day or a laundry pile full of items I needed.
 
-Outfit Planner pulls the upcoming forecast, combines it with my laundry day and a list of my clothes, and suggests an outfit for each day of the week. It tracks which items are clean or dirty so it only recommends what will actually be available, and it flags days when I'll need something (like a rain jacket) that is in the wash.
+Outfit Planner aims to suggest an outfit for each day of the week using only clothes that will be clean, and to warn me when something I need, such as a rain jacket, isn't available.
 
-## MVP Scope
-
-The MVP (the "Do" quadrant) includes:
-
-1. Load the clothing list from a file (name, category, warmth level, waterproof yes/no).
-2. Fetch the multi-day forecast (high/low temperature, rain chance) from the Open-Meteo API.
-3. Store the laundry day and mark each item clean or dirty.
-4. Generate and print a daily outfit plan using only clean items that match the forecast.
-
-Also in the MVP: a fallback to manually typed forecast values if the API is unreachable, and a warning when no clean item fits a day's weather.
-
-Example output:
-
-```
-Mon: 52°F, rain: long-sleeve shirt, jeans, rain jacket
-```
-
-## Future Plans (V2.0+)
-
-- Track how often each item is worn and avoid repeats.
-- Add or remove clothes from the command line (no manual file editing).
-- Suggest outfits by occasion (work, casual, formal).
-- Remind me when a needed item won't be clean in time.
-
-## Eisenhower Matrix
-
-|               | Urgent | Not Urgent |
-|---------------|--------|------------|
-| **Important** | **Do (MVP):** load clothing list; fetch forecast; track laundry day and clean/dirty status; print daily outfit plan from clean items | **Schedule (V2.0+):** wear tracking; add/remove clothes from the CLI; outfits by occasion; reminders when an item won't be clean in time |
-| **Not Important** | **Delegate (use a library):** Gson for JSON; `HttpClient` for requests; library for reading/writing data files; `java.time` for dates | **Delete (cut it):** graphical or mobile app; photos or visual closet; AI style recommendations; online shopping suggestions |
-
-## System Diagram
+## How It Works
 
 ![System flowchart](docs/system-diagram.png)
 
-The program loads `config.json` and `wardrobe.json`, fetches the forecast (with a typed-in fallback if the API is unreachable), works out the wash days, then loops over each day of the week to pick a clean outfit. It saves the updated clean/dirty status and prints the weekly plan.
+1. The program loads settings from `data/config.json` and clothes from `data/wardrobe.json`.
+2. It gets a 7-day forecast from Open-Meteo. If that fails, you can type the forecast in.
+3. It goes through the days in order. On the next laundry day, all clothes become clean.
+4. For each day, it picks a clean top, bottom and, if needed, jacket. Worn tops and bottoms become dirty for later days. Jackets stay clean.
+5. It prints the plan, with warnings for missing or poorly matched clothes.
+6. A normal run is a preview. Running with `wear` saves today's changes only.
+
+### How outfits are chosen
+
+Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 45–64° prefers warmth 2, and below 45° prefers warmth 3. If the preferred warmth isn't clean, the closest clean item is used.
+
+At a 50% or higher chance of precipitation (shown as "rain"), a clean waterproof jacket is chosen. Below 55°, a jacket is added if one is clean. If no waterproof choice applies or is available, the warmest clean jacket is used on days below 55°.
+
+Lines starting with `!` are warnings: no clean top or bottom, a top or bottom two warmth levels from the preferred one, no waterproof jacket on a rainy day, or no jacket on a cold day.
 
 ## Tech Stack
 
-- **Language:** Java (command-line application)
-- **HTTP:** `java.net.http.HttpClient` (built into Java 11+)
-- **JSON:** Gson, for the weather response and the wardrobe/config files
-- **Dates:** `java.time` for dates and laundry-day logic
-- **Build:** Maven, to manage the Gson dependency
-- **Data storage:** plain JSON files, no database
-  - `wardrobe.json`: each item's name, category, warmth level, waterproof flag, and clean/dirty status
-  - `config.json`: laundry day and latitude/longitude
-- **External data:** [Open-Meteo forecast API](https://open-meteo.com/) (free, no API key)
-- **Tools:** `curl` to test the API, Git and GitHub for version control
+- **Language:** Java 17+
+- **Libraries:** Gson for JSON, plus Java's built-in `HttpClient` and `java.time`
 - **Testing:** JUnit 4
+- **External data:** [Open-Meteo forecast API](https://open-meteo.com/) (no API key needed)
+- **Tools:** Maven, Git, GitHub, `curl` and Graphviz (for the diagram)
+- **Data storage:** JSON files, with no database
 
-## Project Structure
+## Setup
 
-```
-outfit-planner/
-├── src/        Java source code, with tests in src/test/java
-├── docs/       system diagram
-├── data/       sample wardrobe.json and config.json
-├── README.md
-└── .gitignore
-```
-
-## Usage
-
-Requires Java 17+, Maven and an internet connection for the first run, so Maven can download what it needs. From the project folder, preview the week with:
+You need Git, Java 17 or higher and Maven. On a Mac with [Homebrew](https://brew.sh/), this installs Git and Maven, along with Java for Maven:
 
 ```bash
-mvn -q compile exec:java
+brew install git maven
 ```
 
-A preview does not change your data files. To record that you're wearing today's outfit, run this once that day:
+On other systems, install Git, a Java Development Kit (17 or higher) and Maven. Check that Maven works and reports Java 17 or higher:
 
 ```bash
-mvn -q compile exec:java -Dexec.args=wear
+mvn -version
 ```
 
-This marks today's top and bottom dirty in `data/wardrobe.json`. Wearing a jacket doesn't mark it dirty. If today is laundry day, `wear` first marks everything clean, assuming the wash is done. If you don't run `wear` on laundry day, the saved wardrobe is not updated for that wash. To undo all uncommitted changes to the wardrobe file, run `git restore data/wardrobe.json`.
+Clone the project and enter its folder:
 
-To run the tests:
+```bash
+git clone https://github.com/vvasantarao/outfit-planner.git
+cd outfit-planner
+```
+
+Run all commands from this folder. The first Maven runs need an internet connection to download what they need.
+
+Run the tests:
 
 ```bash
 mvn test
 ```
 
-### Settings and clothes
+Preview the week:
 
-Set your laundry day (a full day name, such as `SATURDAY`), latitude and longitude in `data/config.json`. The sample location is Indianapolis. List your clothes in `data/wardrobe.json`, where `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` is a number from 1 (light) to 3 (warm).
+```bash
+mvn -q compile exec:java
+```
 
-### How outfits are chosen
+A preview does not change your data files.
 
-Temperatures are in °F. A rounded daily high of 65° or more prefers warmth 1, 45–64° prefers warmth 2, and below 45° prefers warmth 3. If the preferred warmth isn't clean, the closest clean item is used. At a 50% or higher chance of precipitation (shown as "rain"), a clean waterproof jacket is chosen. Below 55°, a jacket is added if one is clean. If no waterproof choice applies or is available, the warmest clean jacket is used.
+### Recording what you wear
 
-Lines starting with `!` are warnings: no clean top or bottom, a top or bottom two warmth levels from the preferred one, no waterproof jacket on a rainy day, or no jacket on a cold day.
+To record that you're wearing today's outfit, run this once that day:
 
-### Example
+```bash
+mvn -q compile exec:java -Dexec.args=wear
+```
 
-Input: the sample files in `data/` (laundry on Wednesday) and the live forecast. Output (forecast values change):
+This marks today's top and bottom dirty in `data/wardrobe.json`. If today is laundry day, it first marks everything clean, assuming the wash is done. If you don't run `wear` on laundry day, the saved wardrobe is not updated for that wash.
+
+To undo all uncommitted changes to the wardrobe file:
+
+```bash
+git restore data/wardrobe.json
+```
+
+## Example
+
+### Input
+
+`data/config.json` sets the laundry day (a full day name) and location. The sample location is Indianapolis.
+
+```json
+{
+  "laundryDay": "WEDNESDAY",
+  "latitude": 39.77,
+  "longitude": -86.16
+}
+```
+
+`data/wardrobe.json` lists your clothes. `category` is `TOP`, `BOTTOM` or `JACKET`, and `warmth` runs from 1 (light) to 3 (warm). This is one entry from the list:
+
+```json
+{"name": "Rain jacket", "category": "JACKET", "warmth": 1, "waterproof": true, "clean": true}
+```
+
+### Output
+
+This output used the full sample wardrobe. Your forecast and outfits may differ.
 
 ```
 Weekly outfit plan (next laundry day: Wed Dec 2)
@@ -124,7 +131,7 @@ Sat Dec 5: 56/45°F, 35% rain: no clean clothes
 
 ### Without a weather connection
 
-If the forecast can't be fetched, you can type up to seven days, starting with today. Enter the high, low and rain chance on one line, and press Enter on an empty line to finish. For example:
+If the forecast can't be fetched, you can type up to seven days, starting with today. Enter the high, low and rain chance on one line. Press Enter on an empty line to finish. For example:
 
 ```
 Could not get the forecast: java.net.ConnectException
@@ -136,3 +143,57 @@ Temperatures are in °F. Press Enter on an empty line to finish.
 ```
 
 The program then prints a plan for the days you entered. If you enter no days, it exits without making a plan.
+
+## Project Structure
+
+```
+outfit-planner/
+├── src/main/java/   program code
+├── src/test/java/   tests
+├── data/            sample wardrobe and settings
+├── docs/            system diagram
+├── pom.xml          Maven build file
+└── README.md
+```
+
+## Changes From the Original Plan
+
+- A normal run only previews the week. Saving requires `wear`, so planned outfits aren't recorded as worn.
+- Jackets stay clean after wearing, so one wear doesn't rule them out until laundry day.
+- The temperature-unit setting was dropped. Temperatures are in °F.
+- Maven was chosen as the build tool.
+
+## Roadmap
+
+### MVP
+
+- [x] Set up the Maven project
+- [x] Fetch the forecast from Open-Meteo
+- [x] Parse the forecast
+- [x] Load the wardrobe from a file
+- [x] Add settings and laundry-day logic
+- [x] Track clean and dirty clothes
+- [x] Match outfits to the weather
+- [x] Print the weekly plan
+- [x] Add warnings, error handling and a typed-in forecast
+- [ ] Finish the documentation and test from a fresh clone
+
+### Schedule (after the MVP)
+
+- [ ] Track how often each item is worn and avoid repeats
+- [ ] Add and remove clothes from the command line
+- [ ] Suggest outfits by occasion
+- [ ] Warn when a needed item won't be clean in time
+
+## Eisenhower Matrix
+
+This is the original plan. See the changes listed above.
+
+|               | Urgent | Not Urgent |
+|---------------|--------|------------|
+| **Important** | **Do (MVP):** load clothing list; fetch forecast; track laundry day and clean/dirty status; print daily outfit plan from clean items | **Schedule (V2.0+):** wear tracking; add/remove clothes from the CLI; outfits by occasion; reminders when an item won't be clean in time |
+| **Not Important** | **Delegate (use a library):** Gson for JSON; `HttpClient` for requests; library for reading/writing data files; `java.time` for dates | **Delete (cut it):** graphical or mobile app; photos or visual closet; AI style recommendations; online shopping suggestions |
+
+## Demo
+
+Video walkthrough: link not added yet.
